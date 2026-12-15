@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHANTOM ACCESS</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #050907;
+  color: #00ff88;
+  font-family: Consolas, monospace;
+  padding: 20px;
+}
+
+.container {
+  max-width: 750px;
+  margin: 30px auto;
+  border: 1px solid #087b49;
+  padding: 22px;
+  background: #07110c;
+  box-shadow: 0 0 30px #003d20;
+  border-radius: 10px;
+}
+
+h1 {
+  text-align: center;
+  letter-spacing: 4px;
+  text-shadow: 0 0 12px #00ff88;
+}
+
+.subtitle {
+  text-align: center;
+  color: #6aab87;
+  font-size: 11px;
+}
+
+.status {
+  border: 1px solid #126b42;
+  padding: 12px;
+  margin: 20px 0;
+  font-size: 13px;
+}
+
+.terminal {
+  height: 230px;
+  overflow-y: auto;
+  background: #020604;
+  border: 1px solid #155b39;
+  padding: 15px;
+  font-size: 12px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+button {
+  background: #063b24;
+  border: 1px solid #00ff88;
+  color: #00ff88;
+  padding: 13px;
+  margin-top: 12px;
+  width: 100%;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: inherit;
+}
+
+button:hover {
+  background: #087b49;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+video, canvas {
+  width: 100%;
+  margin-top: 15px;
+  border: 1px solid #00ff88;
+  display: none;
+}
+
+.notice {
+  font-size: 11px;
+  color: #91b9a2;
+  line-height: 1.7;
+  margin-top: 18px;
+}
+
+#cameraStatus {
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.footer {
+  text-align: center;
+  font-size: 10px;
+  color: #47775b;
+  margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>PHANTOM ACCESS</h1>
+<div class="subtitle">
+CYBERSECURITY SIMULATION ENVIRONMENT
+</div>
+
+<div class="status">
+SYSTEM: ONLINE<br>
+SECURITY: ACTIVE<br>
+SESSION: LOCAL SIMULATION
+</div>
+
+<div class="terminal" id="terminal">
+PHANTOM ACCESS v1.0
+
+Initializing system...
+Loading security modules...
+Establishing simulation environment...
+
+READY.
+</div>
+
+<button id="scanBtn" onclick="startScan()">
+INICIAR SIMULAÇÃO
+</button>
+
+<h3>CAMERA MODULE</h3>
+
+<p class="notice">
+Este módulo utiliza a câmera do dispositivo.
+O navegador solicitará sua autorização.
+Nenhuma imagem será enviada ou armazenada
+em servidores.
+</p>
+
+<button id="cameraBtn" onclick="startCamera()">
+AUTORIZAR E ABRIR CÂMERA
+</button>
+
+<video id="video" autoplay playsinline></video>
+
+<button id="captureBtn" onclick="capturePhoto()" disabled>
+CAPTURAR FOTO
+</button>
+
+<button id="stopBtn" onclick="stopCamera()" disabled>
+DESLIGAR CÂMERA
+</button>
+
+<canvas id="canvas"></canvas>
+
+<div id="cameraStatus">
+CÂMERA: DESLIGADA
+</div>
+
+<div class="footer">
+PHANTOM ACCESS // EDUCATIONAL PROJECT
+</div>
+
+</div>
+
+<script>
+const terminal = document.getElementById("terminal");
+
+function log(message) {
+  terminal.textContent += "\n> " + message;
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+async function startScan() {
+  const btn = document.getElementById("scanBtn");
+  btn.disabled = true;
+
+  const messages = [
+    "Initializing security modules...",
+    "Analyzing local browser environment...",
+    "Checking connection status...",
+    "Running simulated network diagnostics...",
+    "No external systems accessed.",
+    "Simulation completed successfully.",
+    "WELCOME TO PHANTOM ACCESS."
+  ];
+
+  for (const message of messages) {
+    log(message);
+    await new Promise(resolve => setTimeout(resolve, 900));
+  }
+
+  btn.disabled = false;
+}
+
+let cameraStream = null;
+
+async function startCamera() {
+  const status = document.getElementById("cameraStatus");
+  const video = document.getElementById("video");
+
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Câmera indisponível. Use HTTPS.");
+    }
+
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: "user"
+      },
+      audio: false
+    });
+
+    video.srcObject = cameraStream;
+    video.style.display = "block";
+
+    document.getElementById("captureBtn").disabled = false;
+    document.getElementById("stopBtn").disabled = false;
+
+    status.textContent = "CÂMERA: ATIVA COM AUTORIZAÇÃO";
+
+    log("Camera authorized by user.");
+    log("Live preview activated.");
+
+  } catch (error) {
+    status.textContent = "CÂMERA: NÃO AUTORIZADA OU INDISPONÍVEL";
+    log("Camera access unavailable: " + error.message);
+  }
+}
+
+function capturePhoto() {
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+
+  if (!cameraStream || !video.videoWidth) return;
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const context = canvas.getContext("2d");
+  context.drawImage(video, 0, 0);
+
+  canvas.style.display = "block";
+
+  const link = document.createElement("a");
+  link.download = "phantom-foto.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+
+  log("Photo captured by explicit user action.");
+  log("Image downloaded locally.");
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  document.getElementById("video").srcObject = null;
+  document.getElementById("video").style.display = "none";
+  document.getElementById("captureBtn").disabled = true;
+  document.getElementById("stopBtn").disabled = true;
+  document.getElementById("cameraStatus").textContent =
+    "CÂMERA: DESLIGADA";
+
+  log("Camera disconnected.");
+}
+</script>
+
+</body>
+</html>
